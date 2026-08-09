@@ -1,39 +1,71 @@
 # QuickInsight
-Deja de perder tiempo en videos de 20 minutos; obtén la esencia en 10 segundos
 
-QuickInsight es una herramienta de línea de comandos en Python que:
-- Recibe un enlace (YouTube o artículo)
-- Extrae el texto (YouTube: transcript; artículo: texto completo)
-- Resume el contenido en 3 puntos clave y proporciona una conclusión accionable
-- Muestra el resultado en una interfaz bonita de la terminal y/o lo guarda en un archivo de texto
+Deja de perder tiempo en videos de 20 minutos; obtén la esencia en 10 segundos.
 
-Requisitos
-- Python 3.8+ (recomendado)
+Herramienta CLI en Python que recibe un enlace (YouTube o artículo), extrae el contenido y te devuelve **3 puntos clave** y una **conclusión accionable**.
+
+## Cómo funciona
+
+1. Extrae el texto según el tipo de enlace:
+   - **YouTube**: transcripción del video (`youtube_transcript_api`)
+   - **Artículo**: texto completo (`newspaper3k`, con fallback a `BeautifulSoup`)
+2. Resume usando una API externa (Groq o Gemini) si tienes la clave configurada; si no, usa un resumen local por extracción.
+3. Muestra el resultado en la terminal con una interfaz bonita (`rich`) y/o lo guarda en un archivo.
+
+## Requisitos
+
+- Python 3.8+
 - pip
 
-Instalación
-1) Clona este repositorio (u organiza los archivos)
-2) Instala las dependencias:
-   pip install -r requirements.txt
-3) Copia el ejemplo de variables de entorno:
-   cp .env.example .env
-4) Obtén una API key para el sumario (ver sección API Key)
+## Instalación
 
-Uso
-- Ejecuta:
-  python quick_insight.py --url "<URL>" --format terminal --model groq
-Opciones:
-- --url: URL de YouTube o artículo
-- --format: terminal | text | both
-- --model: groq | gemini (configura SUMMARIZER_API_URL y SUMMARIZER_API_KEY en .env)
-- --save / --output: guarda el resultado en un archivo
+```bash
+git clone https://github.com/LopezDev7/QuickInsight.git
+cd QuickInsight
+pip install -r requirements.txt
+cp .env.example .env   # y completa tus claves (opcional)
+```
 
-Notas
-- El script escanea YouTube para transcripts o extrae texto de artículos, y luego resume usando una API externa si dispones de clave; si no, usa un fallback local.
-- La salida se puede ver en la terminal o guardar en un archivo mediante --output.
+## Uso
 
-Ejemplos
-- Con salida en terminal:
-  python quick_insight.py --url "https://www.youtube.com/watch?v=dQw4w9WgXcQ" --format terminal
-- Guardar salida a archivo:
-  python quick_insight.py --url "<URL>" --format text --output resumen.txt
+```bash
+python quick_insight.py --url "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+```
+
+### Opciones
+
+| Opción      | Descripción                                              | Valores                  |
+|-------------|----------------------------------------------------------|--------------------------|
+| `--url`     | URL del video de YouTube o artículo (obligatoria)        | —                        |
+| `--format`  | Formato de salida                                        | `terminal`, `text`, `both` |
+| `--model`   | Modelo para el resumen                                   | `groq`, `gemini`         |
+| `--save`    | Guardar la salida en un archivo                          | —                        |
+| `--output`  | Ruta del archivo de salida                               | —                        |
+
+### Ejemplos
+
+```bash
+# Solo salida en terminal
+python quick_insight.py --url "https://www.youtube.com/watch?v=dQw4w9WgXcQ" --format terminal
+
+# Guardar en un archivo
+python quick_insight.py --url "https://ejemplo.com/un-articulo" --format text --output resumen.txt
+```
+
+## Configuración (opcional)
+
+Sin clave, QuickInsight usa un resumen local básico. Para usar Groq o Gemini, define en tu `.env`:
+
+```env
+SUMMARIZER_API_URL=https://tu-api.com/v1
+SUMMARIZER_API_KEY=tu-clave
+```
+
+## Estructura
+
+```
+QuickInsight/
+├── quick_insight.py    # Lógica principal (extracción + resumen + salida)
+├── requirements.txt
+└── .env.example
+```
