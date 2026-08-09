@@ -2,5 +2,4 @@ youtube_transcript_api
 newspaper3k
 beautifulsoup4
 requests
-python-dotenv
 rich

@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-import os
 import re
 import sys
 import argparse
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs
 
-from dotenv import load_dotenv
-import requests
 from youtube_transcript_api import YouTubeTranscriptApi
 try:
     from newspaper import Article
@@ -79,35 +76,10 @@ def simple_extractive_summarize(text: str, n: int = 3):
     top_sorted = sorted(top, key=lambda s: text.find(s))
     return [s.strip() for s in top_sorted]
 
-def summarize_text(text: str, model: str = "groq") -> dict:
-    api_url = os.getenv("SUMMARIZER_API_URL")
-    api_key = os.getenv("SUMMARIZER_API_KEY")
-    if api_url and api_key:
-        payload = {
-            "model": model,
-            "text": text,
-            "instructions": "Provide three key points and a concise actionable conclusion."
-        }
-        headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-        try:
-            resp = requests.post(api_url, json=payload, headers=headers, timeout=60)
-            if resp.status_code == 200:
-                data = resp.json()
-                if "points" in data and isinstance(data["points"], list):
-                    points = data["points"][:3]
-                    actionable = data.get("conclusion", data.get("actionable", "Implement the three points in your workflow."))
-                    return {"points": points, "conclusion": actionable}
-                elif "summary" in data:
-                    summary_text = data["summary"]
-                    lines = [line.strip("- ").strip() for line in summary_text.splitlines() if line.strip()]
-                    points = lines[:3]
-                    actionable = "Aplica las tres ideas en tus próximos pasos."
-                    return {"points": points, "conclusion": actionable}
-        except Exception:
-            pass
+def summarize_text(text: str) -> dict:
     points = simple_extractive_summarize(text, 3)
-    actionable = "Aplica estas ideas en tu flujo de trabajo lo antes posible. Establece un plan de acción de 1 semana."
-    return {"points": points, "conclusion": actionable}
+    conclusion = "Aplica estas ideas en tu flujo de trabajo lo antes posible. Establece un plan de acción de 1 semana."
+    return {"points": points, "conclusion": conclusion}
 
 def format_output(url: str, summary: dict) -> str:
     points = summary.get("points", [])
@@ -141,10 +113,7 @@ def main():
     parser.add_argument("--save", action="store_true", help="Guardar salida en un archivo texto.")
     parser.add_argument("--output", help="Ruta de archivo de salida.")
     parser.add_argument("--format", choices=["terminal","text","both"], default="terminal", help="Formato de salida.")
-    parser.add_argument("--model", choices=["groq","gemini"], default="groq", help="Modelo de resumen a usar (groq o gemini).")
     args = parser.parse_args()
-
-    load_dotenv()
 
     console = Console()
     url = args.url
@@ -156,7 +125,7 @@ def main():
         console.print(f"[red]Error al extraer contenido: {e}[/red]")
         sys.exit(1)
 
-    summary = summarize_text(text, model=args.model)
+    summary = summarize_text(text)
     output_text = format_output(url, summary)
 
     if args.format in ("terminal","both"):
